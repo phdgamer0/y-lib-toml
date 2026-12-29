@@ -1,0 +1,290 @@
+MODULE: Toml
+PURPOSE: TOML documents on toml++: parse, read with types, edit and write.
+
+Import:
+    import Toml
+    import * from Toml
+
+----------------------------------------------------------------------------
+FUNCTION: Toml.parse(text: str) -> Document
+    Parse TOML text. Raises ValueError with the line and column of a mistake.
+
+----------------------------------------------------------------------------
+FUNCTION: Toml.parse_file(path: str) -> Document
+    Read and parse a TOML file. Raises FileNotFoundError, or ValueError with path, line and column.
+
+----------------------------------------------------------------------------
+FUNCTION: Toml.loads(text: str) -> json
+    Parse TOML text straight to plain data (a dict).
+
+----------------------------------------------------------------------------
+FUNCTION: Toml.dumps(data: dict) -> str
+    TOML text of a dict (nested dicts become tables, lists arrays). Raises ValueError for None, TypeError for a key that is not a str.
+
+----------------------------------------------------------------------------
+FUNCTION: Toml.check(text: str) -> json
+    None when the text is valid TOML; else a dict with 'message', 'line' and 'column' of the first mistake.
+
+----------------------------------------------------------------------------
+FUNCTION: Toml.version() -> str
+    The version of toml++ this library was built with.
+
+----------------------------------------------------------------------------
+CLASS: Toml.Table
+    A view of a table inside a document. Paths are keys separated by dots, with [n] for array elements: 'server.ports[0]', '"a.b".c'. The view stays valid when the document changes; it raises KeyError when its table is gone. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+CONSTRUCTOR: Toml.Table() -> Table
+    A Table comes from Document.table(path) or Table.table(path).
+
+
+METHOD: Table.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: Table.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: Table.has(path: str) -> bool
+    True when a value exists at the path.
+
+
+METHOD: Table.kind(path: str) -> str
+    What is there: 'table', 'array', 'string', 'integer', 'float', 'boolean', 'date', 'time', 'datetime' or 'none' (nothing).
+
+
+METHOD: Table.get(path: str, default?: json) -> json
+    The value as plain data (dict, list, str, int, float, bool; dates and times as ISO text). Raises KeyError when it is missing and no default is given.
+
+
+METHOD: Table.get_str(path: str, default?: str) -> str
+    Read the string. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Table.get_int(path: str, default?: int) -> int
+    Read the integer. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Table.get_float(path: str, default?: float) -> float
+    Read the float (an integer is converted). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Table.get_bool(path: str, default?: bool) -> bool
+    Read the boolean. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Table.get_date(path: str, default?: str) -> str
+    Read the date as 'YYYY-MM-DD'. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Table.get_time(path: str, default?: str) -> str
+    Read the time as 'HH:MM:SS' (fractions when present). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Table.get_datetime(path: str, default?: str) -> str
+    Read the date-time as ISO text ('2026-12-29T13:05:09+03:00', 'Z' for UTC, no offset for a local one). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Table.table(path: str) -> Table
+    A view of the table there. Raises KeyError or TypeError.
+
+
+METHOD: Table.array(path: str) -> Array
+    A view of the array there. Raises KeyError or TypeError.
+
+
+METHOD: Table.set(path: str, value: json) -> None
+    Put a value there: a dict becomes a table, a list an array. Tables on the way are made. A path like 'a.b[0].c' works; arrays must exist. None is refused: TOML has no null.
+
+
+METHOD: Table.set_date(path: str, text: str) -> None
+    Put a date 'YYYY-MM-DD' there. Raises ValueError when the text is not of that kind.
+
+
+METHOD: Table.set_time(path: str, text: str) -> None
+    Put a time 'HH:MM:SS[.fff]' there. Raises ValueError when the text is not of that kind.
+
+
+METHOD: Table.set_datetime(path: str, text: str) -> None
+    Put a date-time '2026-12-29T13:05:09+03:00' (offset or Z optional) there. Raises ValueError when the text is not of that kind.
+
+
+METHOD: Table.remove(path: str) -> bool
+    Remove the value there; false when there was none.
+
+
+METHOD: Table.line(path: str) -> int
+    The line in the parsed text where the value starts; 0 for a value made by the program.
+
+
+METHOD: Table.column(path: str) -> int
+    The column in the parsed text where the value starts; 0 for a value made by the program.
+
+
+METHOD: Table.to_string() -> str
+    This table as TOML text.
+
+
+METHOD: Table.to_json_text() -> str
+    This table as JSON text (dates and times become strings).
+
+
+METHOD: Table.to_dict() -> json
+    This table as plain data.
+
+
+METHOD: Table.size() -> int
+    The number of keys.
+
+
+METHOD: Table.keys(path?: str) -> list[str]
+    The keys of the table at the path (this table when no path), in sorted order.
+
+
+METHOD: Table.append(path: str, value: json) -> None
+    Add a value to the end of the array at the path.
+
+----------------------------------------------------------------------------
+CLASS: Toml.Document
+    A parsed TOML document. It is a Table (the root) with parse and save on top. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+CONSTRUCTOR: Toml.Document(data?: dict) -> Document
+    An empty document, or one made from a dict (nested dicts become tables).
+
+
+METHOD: Document.save(path: str) -> None
+    Write the document as TOML text to a file (replaced). Raises IOError when it cannot be written.
+
+----------------------------------------------------------------------------
+CLASS: Toml.Array
+    A view of an array inside a document; elements are addressed by index (negative counts from the end). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+CONSTRUCTOR: Toml.Array() -> Array
+    An Array comes from Document.array(path) or Table.array(path).
+
+
+METHOD: Array.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: Array.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: Array.has(index: int) -> bool
+    True when the index exists.
+
+
+METHOD: Array.kind(index: int) -> str
+    What is there: 'table', 'array', 'string', 'integer', 'float', 'boolean', 'date', 'time', 'datetime' or 'none' (nothing).
+
+
+METHOD: Array.get(index: int, default?: json) -> json
+    The value as plain data (dict, list, str, int, float, bool; dates and times as ISO text). Raises KeyError when it is missing and no default is given.
+
+
+METHOD: Array.get_str(index: int, default?: str) -> str
+    Read the string. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Array.get_int(index: int, default?: int) -> int
+    Read the integer. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Array.get_float(index: int, default?: float) -> float
+    Read the float (an integer is converted). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Array.get_bool(index: int, default?: bool) -> bool
+    Read the boolean. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Array.get_date(index: int, default?: str) -> str
+    Read the date as 'YYYY-MM-DD'. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Array.get_time(index: int, default?: str) -> str
+    Read the time as 'HH:MM:SS' (fractions when present). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Array.get_datetime(index: int, default?: str) -> str
+    Read the date-time as ISO text ('2026-12-29T13:05:09+03:00', 'Z' for UTC, no offset for a local one). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+
+
+METHOD: Array.table(index: int) -> Table
+    A view of the table there. Raises KeyError or TypeError.
+
+
+METHOD: Array.array(index: int) -> Array
+    A view of the array there. Raises KeyError or TypeError.
+
+
+METHOD: Array.set(index: int, value: json) -> None
+    Put a value there: a dict becomes a table, a list an array. Tables on the way are made. The index may be the array's size (append). None is refused: TOML has no null.
+
+
+METHOD: Array.set_date(index: int, text: str) -> None
+    Put a date 'YYYY-MM-DD' there. Raises ValueError when the text is not of that kind.
+
+
+METHOD: Array.set_time(index: int, text: str) -> None
+    Put a time 'HH:MM:SS[.fff]' there. Raises ValueError when the text is not of that kind.
+
+
+METHOD: Array.set_datetime(index: int, text: str) -> None
+    Put a date-time '2026-12-29T13:05:09+03:00' (offset or Z optional) there. Raises ValueError when the text is not of that kind.
+
+
+METHOD: Array.remove(index: int) -> bool
+    Remove the value there; false when there was none.
+
+
+METHOD: Array.line(index: int) -> int
+    The line in the parsed text where the value starts; 0 for a value made by the program.
+
+
+METHOD: Array.column(index: int) -> int
+    The column in the parsed text where the value starts; 0 for a value made by the program.
+
+
+METHOD: Array.to_string() -> str
+    This array as TOML text.
+
+
+METHOD: Array.to_json_text() -> str
+    This array as JSON text (dates and times become strings).
+
+
+METHOD: Array.to_list() -> json
+    This array as plain data.
+
+
+METHOD: Array.size() -> int
+    The number of elements.
+
+
+METHOD: Array.push(value: json) -> None
+    Add a value at the end.
+
+
+METHOD: Array.push_date(text: str) -> None
+    Add a date, time or date-time at the end (ISO text).
+
+
+METHOD: Array.push_time(text: str) -> None
+    Add a date, time or date-time at the end (ISO text).
+
+
+METHOD: Array.push_datetime(text: str) -> None
+    Add a date, time or date-time at the end (ISO text).
+
+
+METHOD: Array.insert(index: int, value: json) -> None
+    Insert a value before the index (the size appends).
+
+
+METHOD: Array.clear() -> None
+    Remove every element.

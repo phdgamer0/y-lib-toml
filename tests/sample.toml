@@ -1,0 +1,25 @@
+# a sample document
+title = "TOML example"
+debug = false
+ratio = 0.75
+big = 9_000_000_000
+
+[owner]
+name = "Tom"
+born = 1979-05-27T07:32:00-08:00
+day = 1979-05-27
+alarm = 07:32:00
+
+[server]
+host = "127.0.0.1"
+ports = [8000, 8001, 8002]
+"odd.key" = "dots"
+
+[[products]]
+name = "Hammer"
+sku = 738594937
+
+[[products]]
+name = "Nail"
+sku = 284758393
+color = "gray"

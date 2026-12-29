@@ -1,0 +1,95 @@
+import Toml
+import Os
+
+define function main(): {
+    let d = Toml.parse_file("sample.toml")
+    println("title:", d.get_str("title"), "| debug:", d.get_bool("debug"), "| ratio:", d.get_float("ratio"), "| big:", d.get_int("big"))
+    println("nested:", d.get_str("owner.name"), d.get_datetime("owner.born"), d.get_date("owner.day"), d.get_time("owner.alarm"))
+    println("array:", d.get_int("server.ports[0]"), d.get_int("server.ports[-1]"), d.get("server.ports"))
+    println("quoted key:", d.get_str("server.\"odd.key\""))
+    println("array of tables:", d.get_str("products[1].name"), d.get_int("products[0].sku"), d.get_str("products[0].color", "none"))
+    println("keys:", d.keys(), d.keys("owner"), d.size(), d.table("server").size())
+    println("kinds:", d.kind("title"), d.kind("ratio"), d.kind("big"), d.kind("debug"), d.kind("owner"), d.kind("server.ports"), d.kind("owner.born"), d.kind("owner.day"), d.kind("owner.alarm"), d.kind("none.here"))
+    println("has:", d.has("owner.name"), d.has("owner.nope"), d.has("products[2]"))
+    println("int as float:", d.get_float("big"))
+    println("lines:", d.line("title"), d.line("server.host"), d.column("server.host"), d.line("products[1]"))
+    println("get:", d.get("owner.name"), d.get("missing", "dflt"), d.get("owner.day"))
+    println("plain data:", Toml.loads("a = 1\nb = [1, 2]\n[c]\nd = \"x\""))
+
+    ~ errors
+    try: { d.get_int("title") } catch TypeError as e do: { println("TypeError:", e.message) }
+    try: { d.get_str("nothing") } catch KeyError as e do: { println("KeyError:", e.message) }
+    try: { d.get_int("ratio") } catch TypeError as e do: { println("TypeError:", e.message) }
+    try: { d.get_str("a..b") } catch ValueError as e do: { println("ValueError:", e.message) }
+    try: { d.get_str("a[x]") } catch ValueError as e do: { println("ValueError:", e.message) }
+    try: { d.table("title") } catch TypeError as e do: { println("TypeError:", e.message) }
+    try: { Toml.parse("a = 1\nb = \n") } catch ValueError as e do: { println("parse:", e.message) }
+    try: { Toml.parse("a = 1\na = 2\n") } catch ValueError as e do: { println("parse:", e.message) }
+    try: { Toml.parse("[t]\nx = 'unterminated\n") } catch ValueError as e do: { println("parse:", e.message) }
+    try: { Toml.parse_file("no_such_file.toml") } catch FileNotFoundError as e do: { println("missing file:", e.message) }
+    println("check:", Toml.check("x = 1"), Toml.check("x = = 1"))
+    try: { d.set("x", None) } catch ValueError as e do: { println("ValueError:", e.message) }
+    try: { d.set_date("x", "2026-13-45") } catch ValueError as e do: { println("ValueError:", e.message) }
+    try: { d.set_date("x", "13:00:00") } catch ValueError as e do: { println("ValueError:", e.message) }
+    try: { d.set("title.sub", 1) } catch TypeError as e do: { println("TypeError:", e.message) }
+    try: { d.set("server.ports[9]", 1) } catch IndexError as e do: { println("IndexError:", e.message) }
+    try: { d.get_int("title", "x") } catch TypeError as e do: { println("TypeError:", e.message) }
+    try: { Toml.Table() } catch TypeError as e do: { println("TypeError:", e.message) }
+
+    ~ editing
+    d.set("title", "edited")
+    d.set("new.deep.value", 42)
+    d.set("server.ports[1]", 9001)
+    d.set("server.ports[3]", 8003)
+    d.set("list", [1, 2, 3])
+    d.set("tbl", {"a": 1, "b": [true, false], "c": {"d": 2.5}})
+    d.set_date("owner.day", "2000-01-01")
+    d.set_time("owner.alarm", "06:30:15.250")
+    d.set_datetime("owner.born", "2000-01-01T00:00:00Z")
+    d.append("server.ports", 8004)
+    println("edited:", d.get_str("title"), d.get_int("new.deep.value"), d.get("server.ports"), d.get("tbl"), d.get_date("owner.day"), d.get_time("owner.alarm"), d.get_datetime("owner.born"))
+    println("removed:", d.remove("debug"), d.remove("debug"), d.remove("server.ports[0]"), d.remove("nope.x"), d.has("debug"), d.get("server.ports"))
+    let ports = d.array("server.ports")
+    ports.push(1)
+    ports.insert(0, 0)
+    ports.push_date("2026-12-29")
+    println("array view:", ports.size(), ports.get(0), ports.get_int(-2), ports.kind(-1), ports.get_date(-1), ports.to_list())
+    ports.set(0, 7)
+    println(ports.get(0), ports.remove(0), ports.has(99), ports.get(99, "none"))
+    ports.clear()
+    println("cleared:", ports.size(), d.get("server.ports"))
+    let prods = d.array("products")
+    println("table in array:", prods.table(1).get_str("name"), prods.size(), prods.table(0).keys())
+
+    ~ writing
+    let out = Toml.Document({"name": "made", "n": 3, "pi": 3.14, "ok": true, "list": [1, 2], "sub": {"k": "v"}, "recs": [{"a": 1}, {"a": 2}]})
+    out.save("out.toml")
+    let back = Toml.parse_file("out.toml")
+    println(back.to_string())
+    println(back.to_json_text())
+    println("round trip:", back.to_dict() === out.to_dict(), Toml.dumps({"x": {"y": 1}, "z": "s"}))
+    Os.Remove("out.toml")
+
+    ~ resources
+    let doc = Toml.parse("a = 1\n[t]\nb = 2")
+    let view = doc.table("t")
+    doc.close()
+    println("closed:", doc.closed(), "| view still reads:", view.get_int("b"))
+    doc.close()
+    try: { doc.get_int("a") } catch ValueError as e do: { println("ValueError:", e.message) }
+    view.set("c", 3)
+    println("view edit:", view.to_dict())
+    view.close()
+    try: { view.get_int("b") } catch ValueError as e do: { println("ValueError:", e.message) }
+    let d2 = Toml.parse("[t]\nx = 1")
+    let v2 = d2.table("t")
+    d2.remove("t")
+    try: { v2.get_int("x") } catch KeyError as e do: { println("KeyError:", e.message) }
+    println(v2.has("x"))
+    define function leaky() -> int: {
+        let tmp = Toml.parse("q = 5")
+        throw ValueError("early exit")
+    }
+    try: { leaky() } catch ValueError as e do: { println("exit:", e.message) }
+    println(Toml.version() !== "")
+}

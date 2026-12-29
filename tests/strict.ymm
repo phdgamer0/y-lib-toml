@@ -1,0 +1,61 @@
+#mode=strict
+import Toml
+
+define function describe(const t: Toml.Table) -> str: {
+   let const names: list[str] = t.keys()
+   return f"{length(names)} keys: {names}"
+}
+
+define function total(const a: Toml.Array) -> int: {
+   let acc: int = 0
+   for let i = 0 if i < a.size() then i++ do: { acc += a.get_int(i) }
+   return acc
+}
+
+define function main() -> None: {
+   let const doc: Toml.Document = Toml.parse_file("sample.toml")
+   let const title: str = doc.get_str("title")
+   let const ratio: float = doc.get_float("ratio")
+   let const debug: bool = doc.get_bool("debug", true)
+   println(title, ratio, debug, doc.get_int("big"), doc.get_int("none", 7))
+   println(doc.get_datetime("owner.born"), doc.get_date("owner.day"), doc.get_time("owner.alarm"))
+   let const server: Toml.Table = doc.table("server")
+   let const ports: Toml.Array = server.array("ports")
+   println(describe(server), total(ports), ports.size(), ports.kind(0), doc.kind("owner"))
+   println(describe(doc))
+
+   let const v: json = doc.get("products")
+   if v is list as rows: {
+      println("rows:", length(rows))
+      for const r in rows do: {
+         if r is dict as const one: { println(one["name"]) }
+      }
+   }
+
+   doc.set("title", "strict")
+   doc.set("a.b.c", [1, 2, 3])
+   doc.set_date("owner.day", "2001-02-03")
+   doc.append("server.ports", 9000)
+   println(doc.get_str("title"), doc.get("a.b.c"), doc.get_date("owner.day"), total(server.array("ports")))
+   println(doc.remove("a"), doc.has("a"))
+
+   let made := Toml.Document()
+   made.set("name", "n")
+   made.set("n", 5)
+   println(made.to_string())
+   try: {
+      made.get_int("name")
+   } catch TypeError as e do: {
+      println("TypeError:", e.message)
+   }
+   try: {
+      let bad := Toml.parse("x = ")
+      println(bad.size())
+   } catch ValueError as e do: {
+      println("ValueError:", e.message)
+   }
+   let const info: json = Toml.check("[a\nb = 1")
+   if info is dict as const d: { println(d["line"], d["column"]) }
+   made.close()
+   println(made.closed())
+}

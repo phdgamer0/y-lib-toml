@@ -1,0 +1,83 @@
+title: TOML example | debug: false | ratio: 0.75 | big: 9000000000
+nested: Tom 1979-05-27T07:32:00-08:00 1979-05-27 07:32:00
+array: 8000 8002 [8000, 8001, 8002]
+quoted key: dots
+array of tables: Nail 738594937 none
+keys: ["big", "debug", "owner", "products", "ratio", "server", "title"] ["alarm", "born", "day", "name"] 7 3
+kinds: string float integer boolean table array datetime date time none
+has: true false false
+int as float: 9000000000.0
+lines: 2 14 8 22
+get: Tom dflt 1979-05-27
+plain data: {"a" : 1, "b" : [1, 2], "c" : {"d" : "x"}}
+TypeError: Toml.Table.get_int: 'title' is a string, not an integer
+KeyError: Toml.Table.get_str: no value at 'nothing'
+TypeError: Toml.Table.get_int: 'ratio' is a float, not an integer
+ValueError: Toml.Table.get_str: bad path 'a..b': empty key
+ValueError: Toml.Table.get_str: bad path 'a[x]': an index must be a number
+TypeError: Toml.Table.table: 'title' is a string, not a table
+parse: Toml.parse: line 2, column 5: Error while parsing key-value pair: expected value, saw '\n'
+parse: Toml.parse: line 2, column 1: Error while parsing key-value pair: cannot redefine existing integer 'a'
+parse: Toml.parse: line 2, column 18: Error while parsing literal string: control characters other than TAB (U+0009) are prohibited, saw '\n'
+missing file: Toml.parse_file: cannot open 'no_such_file.toml'
+check: None {"message" : "Error while parsing value: could not determine value type", "line" : 1, "column" : 5}
+ValueError: Toml.Table.set: TOML has no null; leave the key out
+ValueError: Toml.Table.set_date: '2026-13-45' is not a TOML date
+ValueError: Toml.Table.set_date: '13:00:00' is not a TOML date
+TypeError: Toml.Table.set: 'title' is a string, not a table
+IndexError: Toml.Table.set: index 9 is outside the array of 3
+TypeError: Toml.Table.get_int: argument 2 'default' must be int, got str
+TypeError: Toml.Table: use Document.table(path)
+edited: edited 42 [8000, 9001, 8002, 8003, 8004] {"a" : 1, "b" : [true, false], "c" : {"d" : 2.5}} 2000-01-01 06:30:15.25 2000-01-01T00:00:00Z
+removed: true false true false false [9001, 8002, 8003, 8004]
+array view: 7 0 1 date 2026-12-29 [0, 9001, 8002, 8003, 8004, 1, "2026-12-29"]
+7 true false none
+cleared: 0 []
+table in array: Nail 2 ["name", "sku"]
+list = [ 1, 2 ]
+n = 3
+name = 'made'
+ok = true
+pi = 3.14
+
+[sub]
+k = 'v'
+
+[[recs]]
+a = 1
+
+[[recs]]
+a = 2
+{
+    "list" : [
+        1,
+        2
+    ],
+    "n" : 3,
+    "name" : "made",
+    "ok" : true,
+    "pi" : 3.14,
+    "recs" : [
+        {
+            "a" : 1
+        },
+        {
+            "a" : 2
+        }
+    ],
+    "sub" : {
+        "k" : "v"
+    }
+}
+round trip: true z = 's'
+
+[x]
+y = 1
+closed: true | view still reads: 2
+ValueError: Table is closed
+view edit: {"b" : 2, "c" : 3}
+ValueError: Table is closed
+KeyError: Toml.Table.get_int: no value at 't.x'
+false
+exit: early exit
+true

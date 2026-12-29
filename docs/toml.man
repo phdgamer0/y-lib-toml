@@ -1,0 +1,289 @@
+.TH TOML 3 "" "y--" "y-- library"
+.SH NAME
+Toml \- TOML documents on toml++: parse, read with types, edit and write.
+.SH SYNOPSIS
+import Toml
+.SH FUNCTION
+.B Toml.parse(text: str) \-> Document
+.PP
+Parse TOML text. Raises ValueError with the line and column of a mistake.
+.SH FUNCTION
+.B Toml.parse_file(path: str) \-> Document
+.PP
+Read and parse a TOML file. Raises FileNotFoundError, or ValueError with path, line and column.
+.SH FUNCTION
+.B Toml.loads(text: str) \-> json
+.PP
+Parse TOML text straight to plain data (a dict).
+.SH FUNCTION
+.B Toml.dumps(data: dict) \-> str
+.PP
+TOML text of a dict (nested dicts become tables, lists arrays). Raises ValueError for None, TypeError for a key that is not a str.
+.SH FUNCTION
+.B Toml.check(text: str) \-> json
+.PP
+None when the text is valid TOML; else a dict with 'message', 'line' and 'column' of the first mistake.
+.SH FUNCTION
+.B Toml.version() \-> str
+.PP
+The version of toml++ this library was built with.
+.SH CLASS
+.B Toml.Table
+.PP
+A view of a table inside a document. Paths are keys separated by dots, with [n] for array elements: 'server.ports[0]', '"a.b".c'. The view stays valid when the document changes; it raises KeyError when its table is gone. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Toml.Table() \-> Table
+.PP
+A Table comes from Document.table(path) or Table.table(path).
+.SH METHOD
+.B Table.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Table.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Table.has(path: str) \-> bool
+.PP
+True when a value exists at the path.
+.SH METHOD
+.B Table.kind(path: str) \-> str
+.PP
+What is there: 'table', 'array', 'string', 'integer', 'float', 'boolean', 'date', 'time', 'datetime' or 'none' (nothing).
+.SH METHOD
+.B Table.get(path: str, default?: json) \-> json
+.PP
+The value as plain data (dict, list, str, int, float, bool; dates and times as ISO text). Raises KeyError when it is missing and no default is given.
+.SH METHOD
+.B Table.get_str(path: str, default?: str) \-> str
+.PP
+Read the string. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Table.get_int(path: str, default?: int) \-> int
+.PP
+Read the integer. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Table.get_float(path: str, default?: float) \-> float
+.PP
+Read the float (an integer is converted). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Table.get_bool(path: str, default?: bool) \-> bool
+.PP
+Read the boolean. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Table.get_date(path: str, default?: str) \-> str
+.PP
+Read the date as 'YYYY\-MM\-DD'. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Table.get_time(path: str, default?: str) \-> str
+.PP
+Read the time as 'HH:MM:SS' (fractions when present). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Table.get_datetime(path: str, default?: str) \-> str
+.PP
+Read the date\-time as ISO text ('2026\-12\-29T13:05:09+03:00', 'Z' for UTC, no offset for a local one). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Table.table(path: str) \-> Table
+.PP
+A view of the table there. Raises KeyError or TypeError.
+.SH METHOD
+.B Table.array(path: str) \-> Array
+.PP
+A view of the array there. Raises KeyError or TypeError.
+.SH METHOD
+.B Table.set(path: str, value: json) \-> None
+.PP
+Put a value there: a dict becomes a table, a list an array. Tables on the way are made. A path like 'a.b[0].c' works; arrays must exist. None is refused: TOML has no null.
+.SH METHOD
+.B Table.set_date(path: str, text: str) \-> None
+.PP
+Put a date 'YYYY\-MM\-DD' there. Raises ValueError when the text is not of that kind.
+.SH METHOD
+.B Table.set_time(path: str, text: str) \-> None
+.PP
+Put a time 'HH:MM:SS[.fff]' there. Raises ValueError when the text is not of that kind.
+.SH METHOD
+.B Table.set_datetime(path: str, text: str) \-> None
+.PP
+Put a date\-time '2026\-12\-29T13:05:09+03:00' (offset or Z optional) there. Raises ValueError when the text is not of that kind.
+.SH METHOD
+.B Table.remove(path: str) \-> bool
+.PP
+Remove the value there; false when there was none.
+.SH METHOD
+.B Table.line(path: str) \-> int
+.PP
+The line in the parsed text where the value starts; 0 for a value made by the program.
+.SH METHOD
+.B Table.column(path: str) \-> int
+.PP
+The column in the parsed text where the value starts; 0 for a value made by the program.
+.SH METHOD
+.B Table.to_string() \-> str
+.PP
+This table as TOML text.
+.SH METHOD
+.B Table.to_json_text() \-> str
+.PP
+This table as JSON text (dates and times become strings).
+.SH METHOD
+.B Table.to_dict() \-> json
+.PP
+This table as plain data.
+.SH METHOD
+.B Table.size() \-> int
+.PP
+The number of keys.
+.SH METHOD
+.B Table.keys(path?: str) \-> list[str]
+.PP
+The keys of the table at the path (this table when no path), in sorted order.
+.SH METHOD
+.B Table.append(path: str, value: json) \-> None
+.PP
+Add a value to the end of the array at the path.
+.SH CLASS
+.B Toml.Document
+.PP
+A parsed TOML document. It is a Table (the root) with parse and save on top. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Toml.Document(data?: dict) \-> Document
+.PP
+An empty document, or one made from a dict (nested dicts become tables).
+.SH METHOD
+.B Document.save(path: str) \-> None
+.PP
+Write the document as TOML text to a file (replaced). Raises IOError when it cannot be written.
+.SH CLASS
+.B Toml.Array
+.PP
+A view of an array inside a document; elements are addressed by index (negative counts from the end). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Toml.Array() \-> Array
+.PP
+An Array comes from Document.array(path) or Table.array(path).
+.SH METHOD
+.B Array.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Array.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Array.has(index: int) \-> bool
+.PP
+True when the index exists.
+.SH METHOD
+.B Array.kind(index: int) \-> str
+.PP
+What is there: 'table', 'array', 'string', 'integer', 'float', 'boolean', 'date', 'time', 'datetime' or 'none' (nothing).
+.SH METHOD
+.B Array.get(index: int, default?: json) \-> json
+.PP
+The value as plain data (dict, list, str, int, float, bool; dates and times as ISO text). Raises KeyError when it is missing and no default is given.
+.SH METHOD
+.B Array.get_str(index: int, default?: str) \-> str
+.PP
+Read the string. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Array.get_int(index: int, default?: int) \-> int
+.PP
+Read the integer. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Array.get_float(index: int, default?: float) \-> float
+.PP
+Read the float (an integer is converted). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Array.get_bool(index: int, default?: bool) \-> bool
+.PP
+Read the boolean. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Array.get_date(index: int, default?: str) \-> str
+.PP
+Read the date as 'YYYY\-MM\-DD'. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Array.get_time(index: int, default?: str) \-> str
+.PP
+Read the time as 'HH:MM:SS' (fractions when present). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Array.get_datetime(index: int, default?: str) \-> str
+.PP
+Read the date\-time as ISO text ('2026\-12\-29T13:05:09+03:00', 'Z' for UTC, no offset for a local one). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
+.SH METHOD
+.B Array.table(index: int) \-> Table
+.PP
+A view of the table there. Raises KeyError or TypeError.
+.SH METHOD
+.B Array.array(index: int) \-> Array
+.PP
+A view of the array there. Raises KeyError or TypeError.
+.SH METHOD
+.B Array.set(index: int, value: json) \-> None
+.PP
+Put a value there: a dict becomes a table, a list an array. Tables on the way are made. The index may be the array's size (append). None is refused: TOML has no null.
+.SH METHOD
+.B Array.set_date(index: int, text: str) \-> None
+.PP
+Put a date 'YYYY\-MM\-DD' there. Raises ValueError when the text is not of that kind.
+.SH METHOD
+.B Array.set_time(index: int, text: str) \-> None
+.PP
+Put a time 'HH:MM:SS[.fff]' there. Raises ValueError when the text is not of that kind.
+.SH METHOD
+.B Array.set_datetime(index: int, text: str) \-> None
+.PP
+Put a date\-time '2026\-12\-29T13:05:09+03:00' (offset or Z optional) there. Raises ValueError when the text is not of that kind.
+.SH METHOD
+.B Array.remove(index: int) \-> bool
+.PP
+Remove the value there; false when there was none.
+.SH METHOD
+.B Array.line(index: int) \-> int
+.PP
+The line in the parsed text where the value starts; 0 for a value made by the program.
+.SH METHOD
+.B Array.column(index: int) \-> int
+.PP
+The column in the parsed text where the value starts; 0 for a value made by the program.
+.SH METHOD
+.B Array.to_string() \-> str
+.PP
+This array as TOML text.
+.SH METHOD
+.B Array.to_json_text() \-> str
+.PP
+This array as JSON text (dates and times become strings).
+.SH METHOD
+.B Array.to_list() \-> json
+.PP
+This array as plain data.
+.SH METHOD
+.B Array.size() \-> int
+.PP
+The number of elements.
+.SH METHOD
+.B Array.push(value: json) \-> None
+.PP
+Add a value at the end.
+.SH METHOD
+.B Array.push_date(text: str) \-> None
+.PP
+Add a date, time or date\-time at the end (ISO text).
+.SH METHOD
+.B Array.push_time(text: str) \-> None
+.PP
+Add a date, time or date\-time at the end (ISO text).
+.SH METHOD
+.B Array.push_datetime(text: str) \-> None
+.PP
+Add a date, time or date\-time at the end (ISO text).
+.SH METHOD
+.B Array.insert(index: int, value: json) \-> None
+.PP
+Insert a value before the index (the size appends).
+.SH METHOD
+.B Array.clear() \-> None
+.PP
+Remove every element.
