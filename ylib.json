@@ -4,7 +4,7 @@
  "version": "0.1.0",
  "kind": "cpp",
  "entry": "liby-toml.so",
- "abi": 4,
+ "abi": 5,
  "dependencies": {},
  "module": "Toml",
  "doc": "TOML documents on toml++: parse, read with types, edit and write.",
