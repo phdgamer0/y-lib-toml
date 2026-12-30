@@ -1,7 +1,7 @@
 {
  "name": "Toml",
  "description": "TOML documents on toml++: parse, typed reads, edits, writing.",
- "version": "0.1.0",
+ "version": "0.1.1",
  "kind": "cpp",
  "entry": "liby-toml.so",
  "abi": 5,

@@ -459,7 +459,7 @@ void common(Class &C, bool arr, const char *what) {
 
 extern "C" void YlangLoadModule(std::shared_ptr<Env> env, const std::vector<std::string> &symbols) {
 	Module m(env, symbols, "Toml", "TOML documents on toml++: parse, read with types, edit and write.");
-	m.version("0.1.0");
+	m.version("0.1.1");
 	auto release = [](void *p) { delete static_cast<Ref *>(p); };
 
 	Class &T = m.cls("Table", "A view of a table inside a document. Paths are keys separated by dots, with [n] for array elements: 'server.ports[0]', '\"a.b\".c'. The view stays valid when the document changes; it raises KeyError when its table is gone.");
@@ -546,7 +546,7 @@ extern "C" void YlangLoadModule(std::shared_ptr<Env> env, const std::vector<std:
 	m.fn("parse_file", {{"path", "str"}}, "Document", "Read and parse a TOML file. Raises FileNotFoundError, or ValueError with path, line and column.", [](Args &a) {
 		std::string text;
 		struct stat st;
-		if (stat(a.s(0).c_str(), &st) != 0 || S_ISDIR(st.st_mode))
+		if (stat(a.s(0).c_str(), &st) != 0 || (st.st_mode & S_IFMT) == S_IFDIR)
 			throw FileNotFoundError("Toml.parse_file: cannot open '" + a.s(0) + "'", a.line, a.col);
 		if (!readFile(a.s(0), text))
 			throw IOError("Toml.parse_file: cannot read '" + a.s(0) + "'", a.line, a.col);
