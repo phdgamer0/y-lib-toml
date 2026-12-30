@@ -2,7 +2,7 @@
 
 TOML documents on [toml++](https://github.com/marzer/tomlplusplus) 3.x: parse text or files, read with types, edit, write.
 
-Install: `yenv install toml` (needs the toml++ package, e.g. `tomlplusplus-devel` / `libtomlplusplus-dev` / `tomlplusplus`; the build downloads toml++ 3.4.0 when none is installed).
+Install: `yenv install toml` (needs the toml++ package, e.g. `tomlplusplus-devel` / `libtomlplusplus-dev` / `tomlplusplus`; the build downloads toml++ 3.5.3 when none is installed). Windows has none, so it is downloaded there.
 
 - `Toml.parse(text)`, `Toml.parse_file(path)` give a `Document`; `Toml.Document(dict?)` makes one from data; `doc.save(path)`.
 - Paths: keys separated by dots, `[n]` for array elements (negative counts from the end), quotes for dotted keys: `server.ports[0]`, `server."odd.key"`.

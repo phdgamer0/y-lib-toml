@@ -7,7 +7,9 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 find_package(tomlplusplus 3 CONFIG QUIET)
 if(NOT tomlplusplus_FOUND)
     include(FetchContent)
-    FetchContent_Declare(tomlplusplus URL https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz)
+    FetchContent_Declare(tomlplusplus
+        URL https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.5.3.tar.gz
+        URL_HASH SHA256=0ba539d97d351fb66484f8331ba5225706d4ec7060dfa544738efa2846675919)
     FetchContent_MakeAvailable(tomlplusplus)
 endif()
 # y-- source tree to compile against; yenv passes its installed toolchain
