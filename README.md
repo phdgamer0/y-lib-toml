@@ -25,3 +25,9 @@ define function main(): {
 ```
 
 Strict programs can import it (every signature is in `ylib.json`). Tests: `bash ../y-lib-kit/libtest.sh . ../y---lang`.
+
+## Code of other projects
+
+The library file contains toml++ 3.5.3 on every system (header-only, compiled in). It uses an installed toml++ 3 if CMake finds one, and downloads this release otherwise.
+
+- toml++ 3.5.3. MIT licence: [LICENSE](https://github.com/marzer/tomlplusplus/blob/v3.5.3/LICENSE).
