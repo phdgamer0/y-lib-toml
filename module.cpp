@@ -459,7 +459,7 @@ void common(Class &C, bool arr, const char *what) {
 
 extern "C" void YlangLoadModule(std::shared_ptr<Env> env, const std::vector<std::string> &symbols) {
 	Module m(env, symbols, "Toml", "TOML documents on toml++: parse, read with types, edit and write.");
-	m.version("0.1.1");
+	m.version("0.1.2");
 	auto release = [](void *p) { delete static_cast<Ref *>(p); };
 
 	Class &T = m.cls("Table", "A view of a table inside a document. Paths are keys separated by dots, with [n] for array elements: 'server.ports[0]', '\"a.b\".c'. The view stays valid when the document changes; it raises KeyError when its table is gone.");
