@@ -26,7 +26,7 @@ ValueError: Toml.Table.set_date: '2026-13-45' is not a TOML date
 ValueError: Toml.Table.set_date: '13:00:00' is not a TOML date
 TypeError: Toml.Table.set: 'title' is a string, not a table
 IndexError: Toml.Table.set: index 9 is outside the array of 3
-TypeError: Toml.Table.get_int: argument 2 'default' must be int, got str
+TypeError: Toml.Table.get_int: argument 2 'fallback' must be int, got str
 TypeError: Toml.Table: use Document.table(path)
 edited: edited 42 [8000, 9001, 8002, 8003, 8004] {"a" : 1, "b" : [true, false], "c" : {"d" : 2.5}} 2000-01-01 06:30:15.25 2000-01-01T00:00:00Z
 removed: true false true false false [9001, 8002, 8003, 8004]

@@ -377,7 +377,7 @@ void common(Class &C, bool arr, const char *what) {
 	C.method("kind", {{pn, pt}}, "str", "What is there: 'table', 'array', 'string', 'integer', 'float', 'boolean', 'date', 'time', 'datetime' or 'none' (nothing).", [=](Args &a) {
 		return Value::String(kindOf(resolve(*a.handle<Ref>(), subOf(a, P + "kind"))));
 	});
-	C.method("get", {{pn, pt}, {"default?", "json"}}, "json", "The value as plain data (dict, list, str, int, float, bool; dates and times as ISO text). Raises KeyError when it is missing and no default is given.", [=](Args &a) {
+	C.method("get", {{pn, pt}, {"fallback?", "json"}}, "json", "The value as plain data (dict, list, str, int, float, bool; dates and times as ISO text). Raises KeyError when it is missing and no default is given.", [=](Args &a) {
 		auto s = subOf(a, P + "get");
 		toml::node *n = resolve(*a.handle<Ref>(), s);
 		if (!n) {
@@ -389,7 +389,7 @@ void common(Class &C, bool arr, const char *what) {
 	});
 	for (const Getter &g : GETTERS) {
 		std::string t = g.ret;
-		C.method(g.name, {{pn, pt}, {"default?", t}}, t, std::string("Read ") + g.doc + ". A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.", [=, &g](Args &a) {
+		C.method(g.name, {{pn, pt}, {"fallback?", t}}, t, std::string("Read ") + g.doc + ". A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.", [=, &g](Args &a) {
 			return typedGet(g, *a.handle<Ref>(), subOf(a, P + g.name), a, P + g.name);
 		});
 	}
@@ -487,7 +487,7 @@ extern "C" void YlangLoadModule(std::shared_ptr<Env> env, const std::vector<std:
 
 	Class &D = m.cls("Document", "A parsed TOML document. It is a Table (the root) with parse and save on top.");
 	D.inherits(T);
-	D.ctor({{"data?", "dict"}}, "An empty document, or one made from a dict (nested dicts become tables).", [](Args &a) -> void * {
+	D.ctor({{"data?", "dict[str, json]"}}, "An empty document, or one made from a dict (nested dicts become tables).", [](Args &a) -> void * {
 		auto root = std::make_shared<toml::table>();
 		if (a.has(0)) {
 			auto n = fromValue(a.v(0), "Toml.Document", a.line, a.col);
@@ -555,7 +555,7 @@ extern "C" void YlangLoadModule(std::shared_ptr<Env> env, const std::vector<std:
 	m.fn("loads", {{"text", "str"}}, "json", "Parse TOML text straight to plain data (a dict).", [](Args &a) {
 		return toValue(*parseText(a.s(0), "", "Toml.loads", a.line, a.col));
 	});
-	m.fn("dumps", {{"data", "dict"}}, "str", "TOML text of a dict (nested dicts become tables, lists arrays). Raises ValueError for None, TypeError for a key that is not a str.", [](Args &a) {
+	m.fn("dumps", {{"data", "dict[str, json]"}}, "str", "TOML text of a dict (nested dicts become tables, lists arrays). Raises ValueError for None, TypeError for a key that is not a str.", [](Args &a) {
 		auto n = fromValue(a.v(0), "Toml.dumps", a.line, a.col);
 		return Value::String(formatNode(*n, 0));
 	});

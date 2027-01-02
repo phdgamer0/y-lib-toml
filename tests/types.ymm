@@ -1,0 +1,13 @@
+#mode=strict
+~ full types: a dict of mixed values, optional parameters by name
+import Toml
+define function main() -> None: {
+   let const data: dict[str, json] = {"title": "t", "n": 3, "ports": [1, 2], "db": {"host": "h", "on": true}}
+   println(Toml.dumps(data))
+   let const doc := Toml.Document(%data = data)
+   println(doc.get_int("n", %fallback = 9), doc.get_int("missing", %fallback = 9), doc.get_str("db.host"))
+   let const plain: json = doc.get("nope", %fallback = "none")
+   println(plain)
+   let const back: json = Toml.loads("a = 1")
+   println(back)
+}

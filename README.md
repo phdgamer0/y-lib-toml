@@ -6,7 +6,7 @@ Install: `yenv install toml` (needs the toml++ package, e.g. `tomlplusplus-devel
 
 - `Toml.parse(text)`, `Toml.parse_file(path)` give a `Document`; `Toml.Document(dict?)` makes one from data; `doc.save(path)`.
 - Paths: keys separated by dots, `[n]` for array elements (negative counts from the end), quotes for dotted keys: `server.ports[0]`, `server."odd.key"`.
-- Typed reads with an optional default: `get_str get_int get_float get_bool get_date get_time get_datetime`. A missing value gives the default (KeyError without one), a value of another kind raises TypeError. Dates and times are ISO text.
+- Typed reads with an optional default: `get_str get_int get_float get_bool get_date get_time get_datetime`. The default is also given by name: `doc.get_int("server.timeout", %fallback = 30)` (the parameter is called `fallback`, as `default` is a word of the language). A missing value gives the default (KeyError without one), a value of another kind raises TypeError. Dates and times are ISO text.
 - `get(path)` returns plain data (dict, list, str, int, float, bool); `to_dict()`, `to_string()`, `to_json_text()`.
 - `table(path)` and `array(path)` return `Table` / `Array` views; `Document` is a `Table`. A view names its place by path: after the place is removed it raises KeyError.
 - Edit: `set`, `set_date`, `set_time`, `set_datetime`, `remove`, `append`; `Array.push insert clear push_date ...`.

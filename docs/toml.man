@@ -16,7 +16,7 @@ Read and parse a TOML file. Raises FileNotFoundError, or ValueError with path, l
 .PP
 Parse TOML text straight to plain data (a dict).
 .SH FUNCTION
-.B Toml.dumps(data: dict) \-> str
+.B Toml.dumps(data: dict[str, json]) \-> str
 .PP
 TOML text of a dict (nested dicts become tables, lists arrays). Raises ValueError for None, TypeError for a key that is not a str.
 .SH FUNCTION
@@ -52,35 +52,35 @@ True when a value exists at the path.
 .PP
 What is there: 'table', 'array', 'string', 'integer', 'float', 'boolean', 'date', 'time', 'datetime' or 'none' (nothing).
 .SH METHOD
-.B Table.get(path: str, default?: json) \-> json
+.B Table.get(path: str, fallback?: json) \-> json
 .PP
 The value as plain data (dict, list, str, int, float, bool; dates and times as ISO text). Raises KeyError when it is missing and no default is given.
 .SH METHOD
-.B Table.get_str(path: str, default?: str) \-> str
+.B Table.get_str(path: str, fallback?: str) \-> str
 .PP
 Read the string. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Table.get_int(path: str, default?: int) \-> int
+.B Table.get_int(path: str, fallback?: int) \-> int
 .PP
 Read the integer. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Table.get_float(path: str, default?: float) \-> float
+.B Table.get_float(path: str, fallback?: float) \-> float
 .PP
 Read the float (an integer is converted). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Table.get_bool(path: str, default?: bool) \-> bool
+.B Table.get_bool(path: str, fallback?: bool) \-> bool
 .PP
 Read the boolean. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Table.get_date(path: str, default?: str) \-> str
+.B Table.get_date(path: str, fallback?: str) \-> str
 .PP
 Read the date as 'YYYY\-MM\-DD'. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Table.get_time(path: str, default?: str) \-> str
+.B Table.get_time(path: str, fallback?: str) \-> str
 .PP
 Read the time as 'HH:MM:SS' (fractions when present). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Table.get_datetime(path: str, default?: str) \-> str
+.B Table.get_datetime(path: str, fallback?: str) \-> str
 .PP
 Read the date\-time as ISO text ('2026\-12\-29T13:05:09+03:00', 'Z' for UTC, no offset for a local one). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
@@ -148,7 +148,7 @@ Add a value to the end of the array at the path.
 .PP
 A parsed TOML document. It is a Table (the root) with parse and save on top. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 .SH CONSTRUCTOR
-.B Toml.Document(data?: dict) \-> Document
+.B Toml.Document(data?: dict[str, json]) \-> Document
 .PP
 An empty document, or one made from a dict (nested dicts become tables).
 .SH METHOD
@@ -180,35 +180,35 @@ True when the index exists.
 .PP
 What is there: 'table', 'array', 'string', 'integer', 'float', 'boolean', 'date', 'time', 'datetime' or 'none' (nothing).
 .SH METHOD
-.B Array.get(index: int, default?: json) \-> json
+.B Array.get(index: int, fallback?: json) \-> json
 .PP
 The value as plain data (dict, list, str, int, float, bool; dates and times as ISO text). Raises KeyError when it is missing and no default is given.
 .SH METHOD
-.B Array.get_str(index: int, default?: str) \-> str
+.B Array.get_str(index: int, fallback?: str) \-> str
 .PP
 Read the string. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Array.get_int(index: int, default?: int) \-> int
+.B Array.get_int(index: int, fallback?: int) \-> int
 .PP
 Read the integer. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Array.get_float(index: int, default?: float) \-> float
+.B Array.get_float(index: int, fallback?: float) \-> float
 .PP
 Read the float (an integer is converted). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Array.get_bool(index: int, default?: bool) \-> bool
+.B Array.get_bool(index: int, fallback?: bool) \-> bool
 .PP
 Read the boolean. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Array.get_date(index: int, default?: str) \-> str
+.B Array.get_date(index: int, fallback?: str) \-> str
 .PP
 Read the date as 'YYYY\-MM\-DD'. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Array.get_time(index: int, default?: str) \-> str
+.B Array.get_time(index: int, fallback?: str) \-> str
 .PP
 Read the time as 'HH:MM:SS' (fractions when present). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD
-.B Array.get_datetime(index: int, default?: str) \-> str
+.B Array.get_datetime(index: int, fallback?: str) \-> str
 .PP
 Read the date\-time as ISO text ('2026\-12\-29T13:05:09+03:00', 'Z' for UTC, no offset for a local one). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 .SH METHOD

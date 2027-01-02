@@ -18,7 +18,7 @@ FUNCTION: Toml.loads(text: str) -> json
     Parse TOML text straight to plain data (a dict).
 
 ----------------------------------------------------------------------------
-FUNCTION: Toml.dumps(data: dict) -> str
+FUNCTION: Toml.dumps(data: dict[str, json]) -> str
     TOML text of a dict (nested dicts become tables, lists arrays). Raises ValueError for None, TypeError for a key that is not a str.
 
 ----------------------------------------------------------------------------
@@ -54,35 +54,35 @@ METHOD: Table.kind(path: str) -> str
     What is there: 'table', 'array', 'string', 'integer', 'float', 'boolean', 'date', 'time', 'datetime' or 'none' (nothing).
 
 
-METHOD: Table.get(path: str, default?: json) -> json
+METHOD: Table.get(path: str, fallback?: json) -> json
     The value as plain data (dict, list, str, int, float, bool; dates and times as ISO text). Raises KeyError when it is missing and no default is given.
 
 
-METHOD: Table.get_str(path: str, default?: str) -> str
+METHOD: Table.get_str(path: str, fallback?: str) -> str
     Read the string. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Table.get_int(path: str, default?: int) -> int
+METHOD: Table.get_int(path: str, fallback?: int) -> int
     Read the integer. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Table.get_float(path: str, default?: float) -> float
+METHOD: Table.get_float(path: str, fallback?: float) -> float
     Read the float (an integer is converted). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Table.get_bool(path: str, default?: bool) -> bool
+METHOD: Table.get_bool(path: str, fallback?: bool) -> bool
     Read the boolean. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Table.get_date(path: str, default?: str) -> str
+METHOD: Table.get_date(path: str, fallback?: str) -> str
     Read the date as 'YYYY-MM-DD'. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Table.get_time(path: str, default?: str) -> str
+METHOD: Table.get_time(path: str, fallback?: str) -> str
     Read the time as 'HH:MM:SS' (fractions when present). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Table.get_datetime(path: str, default?: str) -> str
+METHOD: Table.get_datetime(path: str, fallback?: str) -> str
     Read the date-time as ISO text ('2026-12-29T13:05:09+03:00', 'Z' for UTC, no offset for a local one). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
@@ -150,7 +150,7 @@ CLASS: Toml.Document
     A parsed TOML document. It is a Table (the root) with parse and save on top. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Toml.Document(data?: dict) -> Document
+CONSTRUCTOR: Toml.Document(data?: dict[str, json]) -> Document
     An empty document, or one made from a dict (nested dicts become tables).
 
 
@@ -182,35 +182,35 @@ METHOD: Array.kind(index: int) -> str
     What is there: 'table', 'array', 'string', 'integer', 'float', 'boolean', 'date', 'time', 'datetime' or 'none' (nothing).
 
 
-METHOD: Array.get(index: int, default?: json) -> json
+METHOD: Array.get(index: int, fallback?: json) -> json
     The value as plain data (dict, list, str, int, float, bool; dates and times as ISO text). Raises KeyError when it is missing and no default is given.
 
 
-METHOD: Array.get_str(index: int, default?: str) -> str
+METHOD: Array.get_str(index: int, fallback?: str) -> str
     Read the string. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Array.get_int(index: int, default?: int) -> int
+METHOD: Array.get_int(index: int, fallback?: int) -> int
     Read the integer. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Array.get_float(index: int, default?: float) -> float
+METHOD: Array.get_float(index: int, fallback?: float) -> float
     Read the float (an integer is converted). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Array.get_bool(index: int, default?: bool) -> bool
+METHOD: Array.get_bool(index: int, fallback?: bool) -> bool
     Read the boolean. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Array.get_date(index: int, default?: str) -> str
+METHOD: Array.get_date(index: int, fallback?: str) -> str
     Read the date as 'YYYY-MM-DD'. A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Array.get_time(index: int, default?: str) -> str
+METHOD: Array.get_time(index: int, fallback?: str) -> str
     Read the time as 'HH:MM:SS' (fractions when present). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
-METHOD: Array.get_datetime(index: int, default?: str) -> str
+METHOD: Array.get_datetime(index: int, fallback?: str) -> str
     Read the date-time as ISO text ('2026-12-29T13:05:09+03:00', 'Z' for UTC, no offset for a local one). A missing value gives the default, or raises KeyError without one; a value of another kind raises TypeError.
 
 
